@@ -17,6 +17,7 @@ interface SidebarProps {
   onUpdateFolderIcon: (id: string, icon: string) => void;
   searchQuery: string;
   onSearchChange: (q: string) => void;
+  collapsed?: boolean;
 }
 
 export function Sidebar({
@@ -32,6 +33,7 @@ export function Sidebar({
   onUpdateFolderIcon,
   searchQuery,
   onSearchChange,
+  collapsed = false,
 }: SidebarProps) {
   const [isAddingFolder, setIsAddingFolder] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
@@ -126,7 +128,82 @@ export function Sidebar({
   };
 
   return (
-    <div className="w-64 h-full bg-[#f5f5f5] border-r border-gray-200 flex flex-col select-none relative">
+    <>
+    {/* ── 收起模式：只显示图标列 ── */}
+    {collapsed && (
+      <div className="w-full h-full bg-[#f5f5f5] border-r border-gray-200 flex flex-col items-center py-4 gap-1 select-none overflow-hidden">
+        {/* Logo icon */}
+        <div className="w-7 h-7 bg-blue-500 rounded-lg flex items-center justify-center mb-3 flex-shrink-0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+        {/* 全部 */}
+        <button
+          title={`全部 (${totalCount})`}
+          onClick={() => onFilterChange('all')}
+          className={cn(
+            'w-9 h-9 flex items-center justify-center rounded-lg transition-colors',
+            filterType === 'all' ? 'bg-blue-500 text-white' : 'text-gray-500 hover:bg-gray-200'
+          )}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+            <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+          </svg>
+        </button>
+        {/* 收藏 */}
+        <button
+          title={`收藏 (${favoritesCount})`}
+          onClick={() => onFilterChange('favorites')}
+          className={cn(
+            'w-9 h-9 flex items-center justify-center rounded-lg transition-colors',
+            filterType === 'favorites' ? 'bg-blue-500 text-white' : 'text-gray-500 hover:bg-gray-200'
+          )}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+        </button>
+        {/* 分隔线 */}
+        <div className="w-6 border-t border-gray-200 my-1 flex-shrink-0" />
+        {/* 文件夹图标列表 */}
+        <div className="flex flex-col gap-0.5 overflow-y-auto flex-1 w-full items-center px-1">
+          {folders.map(folder => (
+            <button
+              key={folder.id}
+              title={`${folder.name} (${folder.count})`}
+              onClick={() => onFilterChange('folder', folder.id)}
+              className={cn(
+                'w-9 h-9 flex items-center justify-center rounded-lg text-base transition-colors flex-shrink-0',
+                filterType === 'folder' && selectedFolder === folder.id
+                  ? 'bg-blue-500'
+                  : 'hover:bg-gray-200'
+              )}
+            >
+              {folder.icon}
+            </button>
+          ))}
+        </div>
+        {/* 底部萌芽科技链接 */}
+        <a
+          href="https://www.mengyakeji.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="萌芽科技"
+          className="w-9 h-9 flex items-center justify-center rounded-lg text-gray-400 hover:text-blue-500 transition-colors flex-shrink-0"
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+        </a>
+      </div>
+    )}
+
+    {/* ── 展开模式：完整侧边栏 ── */}
+    {!collapsed && (
+    <div className="w-full h-full bg-[#f5f5f5] border-r border-gray-200 flex flex-col select-none relative overflow-hidden">
       {/* App Header */}
       <div className="px-4 pt-8 pb-4">
         <div className="flex items-center gap-2 mb-1">
@@ -300,12 +377,18 @@ export function Sidebar({
 
       {/* Bottom */}
       <div className="px-2 pb-4 flex flex-col gap-0.5">
-        <NavItem
-          icon={<SettingsIcon />}
-          label="设置"
-          active={false}
-          onClick={() => {}}
-        />
+        <a
+          href="https://www.mengyakeji.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs text-gray-400 hover:text-blue-500 transition-colors"
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+          萌芽科技
+        </a>
       </div>
 
       {/* 右键上下文菜单 */}
@@ -392,6 +475,8 @@ export function Sidebar({
         );
       })()}
     </div>
+    )}
+    </>
   );
 }
 
@@ -451,11 +536,5 @@ function StarIcon() {
   );
 }
 
-function SettingsIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="3"/>
-      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-    </svg>
-  );
-}
+
+
