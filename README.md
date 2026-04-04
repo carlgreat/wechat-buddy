@@ -38,6 +38,14 @@
 
 ---
 
+## 📋 更新日志
+
+### V2026.04.04
+- 三栏布局全面自适应，每栏宽度均可拖拽调整
+- 侧边栏（文件夹栏）和文章列表栏支持收起 / 展开，阅读时可最大化内容区
+
+---
+
 ## 🏗️ 技术架构
 
 ```
@@ -263,6 +271,12 @@ cd ../app && npm run dev
 
 Open http://localhost:5173 to use the app.
 
+### Changelog
+
+#### V2026.04.04
+- All three columns are now resizable by drag
+- Sidebar and article list can be collapsed / expanded for a distraction-free reading experience
+
 ### Features
 
 - Extract article info from WeChat public account links
@@ -274,6 +288,7 @@ Open http://localhost:5173 to use the app.
 - Full-text search
 - Right-click context menu for move/delete operations
 - Delete confirmation dialogs to prevent accidental loss
+- Resizable columns with collapsible sidebar panels
 
 ### API
 
